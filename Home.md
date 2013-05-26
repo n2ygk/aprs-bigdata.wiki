@@ -87,3 +87,16 @@ In the second example, WB2ZII-15, which is both a digipeater and IGATE, directly
 So, given the positions of all stations like N2YGK-3 heard directly by WB2ZII-15, one should be able to create a visualization of WB2ZII-15's direct RF coverage.
 
 The **gtype** and **gate** are where APRS-IS comes in. An IGATE (such as WB2ZII-15) hears a packet over the air and injects it into the Internet-based system which results in the log files.
+
+## How safe is it to assume that digipeaters are permanent/static?
+
+I would say this is something you might learn from the data. My assumption is that there are perhaps 3 or 4 classes of digipeaters:
+
+1. Relatively-permanent long-lived "WIDE" digipeaters that have been in place for years. These are generally at "sites" (radio towers, mountain tops) that hams have access to. For example my county government hosts equipment at the main county radio tower as we hams provide voluntary emergency communication services to the county and NGOs.
+1. Come-and-go home "RELAY" digipeaters. These are generally at ham's home stations and may only be turned on from time-to-time. Others are pretty much permanent. RELAYs used to respond to the RELAY alias but now use WIDE1-1 due to improvements made in the APRS flooding protocol. If you see RELAY in the data, somebody hasn't updated to the latest practices (as of 10 years ago;-).
+1. Event-specific digipeaters that are temporarily located to service a marathon, bike-a-thon, etc. I've been known to take a 50-foot crank-up tower on a trailer to a high point in the center of a bike tour.
+1. Mobile digipeaters. These are probably rare, but there is nothing to stop a mobile station from operating as a digipeater as well. For instance, I can set my Kenwood TM -D710 in my vehicle to operate as a digipeater. This practice really skews things;-)
+
+It is also the case that even permanent digipeaters may have issues and go on/off the air, changing the characteristics of the APRS network. For instance, the W2AEE digipeater's 1/4-wave ground-plane antenna was broken in a storm several years ago (but still sort-of working)  and was replaced with a trombone folded-dipole antenna last fall. This presumably changed to radiation pattern. Then the Motorola Micor transceiver went on the fritz and the digipeater was turned off for about a month. Two weeks ago, I replaced the Micor with a Kenwood TM-733 which is susceptible to front-end overload and not a good choice. Next week, a replacement Vertex Standard VX-4500 transceiver will replace that. 
+
+So the short answer is: keep the timestamps;-) It would likely make an interesting visualization to scroll through time to see if the coverage pattern changes.
