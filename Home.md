@@ -100,3 +100,15 @@ I would say this is something you might learn from the data. My assumption is th
 It is also the case that even permanent digipeaters may have issues and go on/off the air, changing the characteristics of the APRS network. For instance, the W2AEE digipeater's 1/4-wave ground-plane antenna was broken in a storm several years ago (but still sort-of working)  and was replaced with a trombone folded-dipole antenna last fall. This presumably changed to radiation pattern. Then the Motorola Micor transceiver went on the fritz and the digipeater was turned off for about a month. Two weeks ago, I replaced the Micor with a Kenwood TM-733 which is susceptible to front-end overload and not a good choice. Next week, a replacement Vertex Standard VX-4500 transceiver will replace that. 
 
 So the short answer is: keep the timestamps;-) It would likely make an interesting visualization to scroll through time to see if the coverage pattern changes.
+
+## A Good Example of APRS Visualization
+
+A good example of APRS visualization is at <http://aprs.fi>.  
+
+Check this out: <http://aprs.fi/#!mt=roadmap&z=14&call=a%2FWB2ZII-2&timerange=43200&tail=43200>
+
+This is a mobile vehicle following the course of a bike/run event. If you click on any of the dots along the course, aprs.fi will show more information including the list of digis. It will also draw a line to the IGATE that gated the packet from RF to the Internet. The straight segments that appear not to follow road contours are generally an indication that either: the tracker was not transmitting, or that it was not heard by any digipeater. These trackers generally are set to transmit their position every 30 seconds or when a significant change in heading happens, so using timestamps, last headings, etc. could be used to perhaps infer the situation. For example, if you see regular timestamps every 30 seconds and then a gap of 300 seconds and a long straight segment, that probably indicates an RF dead zone which would be interesting information for those planning to improve coverage.
+
+The raw packets are no longer available for this particular event from 2012-09-02 in aprs.fi but they should be in the archived data made available for analysis.
+
+If you look at: <http://aprs.fi/#!mt=roadmap&z=12&call=a%2FN2YGK-3&timerange=604800&tail=604800> you will see me driving around. See <http://aprs.fi/?c=raw&call=N2YGK-3&limit=1000&view=normal> for the raw data (if you do this within the next day before the data is aged out of aprs.fi). Most of my packets are heard directly by an IGATE as there's no * in the digipeater list. I've pasted these packets here: <http://pastebin.com/M0WxsvFf>. Note that WB2ZII, WB2ZII-13, WB2ZII-14, WB2ZII-15 are different digipeaters; there can be up to 16 substation IDs (SSIDs) per callsign (WB2ZII-0 == WB2ZII).
