@@ -76,11 +76,10 @@ When a digipeater repeats a packet it does one or both of two things:
 1. It marks it's digipeater in the digis list as used up (shown as a *) in APRS-IS; actually a bit set in the on-air AX.25 protocol.
 1. It optionally replaces the generic alias with it's own callsign in the digis list as a means of tracing which digipeater repeated the packet.
 
-     N2YGK-3>TQQY8Q,K2PUT-15*,WIDE2-1,qAR,WB2ZII-15:\`eLXmJ0k/]"5"}=
+In the first example below, K2PUT-15 heard me driving around and digipeated my packet. Then WB2ZII-15 heard K2PUT-15's repeat of that packet. So the digipeater that first heard me was K2PUT-15.
 
-     N2YGK-3>TQQY8Q,WIDE1-1,WIDE2-1,qAR,WB2ZII-15:\`eL\n 0k/]"5$}147.060MHz=
-
-In the first example above, K2PUT-15 heard me driving around and digipeated my packet. Then WB2ZII-15 heard K2PUT-15's repeat of that packet. So the digipeater that first heard me was K2PUT-15.
+     N2YGK-3>TQQY8Q,K2PUT-15*,WIDE2-1,qAR,WB2ZII-15:`eLXmJ0k/]"5"}=
+     N2YGK-3>TQQY8Q,WIDE1-1,WIDE2-1,qAR,WB2ZII-15:`eL\n 0k/]"5$}147.060MHz=
 
 In the second example, WB2ZII-15, which is both a digipeater and IGATE, directly heard me. You can tell that because there are no *'s appended in the digis list. So the digipeater that first heard me was WB2ZII-15.
 
