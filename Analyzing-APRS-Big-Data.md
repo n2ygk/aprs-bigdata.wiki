@@ -1,0 +1,89 @@
+# Analyzing APRS Big Data
+## Introduction
+Bill Howe's [Introduction to Data Science](https://class.coursera.org/datasci-001) class provides an opportunity for organizations in need of big data research to solicit students in the class to help them. This was the motivation for proposing this project.
+
+## Background  
+Many world-wide volunteer amateur radio groups and individuals deploy digipeaters: radio transceivers and computers that repeat the digital signals transmitted by transceivers typically located in moving vehicles. These signals are generally encoded with GPS-based location data. This technology (called [APRS](http://en.wikipedia.org/wiki/Automatic_Packet_Reporting_System)) is used both for fun and for public service. For example, my ham radio club tracks the location of assets in the field during local disaster responses as well as for public service events such as marathons, bikeathons, walkathons and so on. The goal of the networks of APRS digipeaters is to have complete digipeater coverage such that a mobile asset can always be located.  
+  
+The general approach taken to confirming that a proposed or installed digipeater is correctly located (or to determine where a new digipeater is needed) is to use RF propagation modeling given the elevation and gain of the digipeater and the terrain in the intended coverage area. This is followed by performing "drive tests" in which individuals drive around and essentially say ["can you hear me now?"](http://en.wikipedia.org/wiki/Verizon_Wireless#Advertising). This is then coupled with feedback from end-users (both those in the vehicles and others tracking them on the map) as well as a lot of staring at realtime [maps](http://aprs.fi/).  
+  
+##The Project Idea
+A large number of APRS digipeaters world wide are interconnected via the Internet ([APRS-IS)](http://www.aprs-is.net/) resulting in a realtime structured livestream (similar to the Twitter stream experimented with in the first programming assignment, but with nowhere near the data volume). This data could potentially be analyzed in a number of ways to identify and visualize which digipeaters "heard" a vehicle and, over time, map as well as identify holes in digipeater coverage. Who knows what other insights a talented data munger could develop?  
+  
+The APRS livestream and some historic data is freely available, but please do not overwhelm the servers with 74,000 users querying them. That would make me very unpopular. If there's interest in this project, I expect I would be able to set up a proxy to be dedicated for this purpose to avoid impact to the APRS-IS system. 
+
+##The Big Data
+I have obtained two-year's worth of data collected from the APRS-IS system from Hessu, the author of [http://aprs.fi](http://aprs.fi), under the conditions that a paper be written and "published" about the work performed and that any software developed be made available as open source. There are a number of Amateur Radio magazines and web sites that might like to see a well-written paper. I can certainly post any papers on the web as well.  
+
+The data is available at [http://data.w2aee.columbia.edu/~n2ygk/aprsis-archive/](http://data.w2aee.columbia.edu/~n2ygk/aprsis-archive/). The archive consists of over 600 of 80MB bzip compressed files totaling about 40-50GB. Each file, when uncompressed, consists of lines of APRS-IS packets preceded by an integer timestamp in Unix format (seconds since 1 January 1970) a space and then the APRS-IS packet as received. This stuff is on a relatively small server, so please don't just do a massive download. Start by grabbing a sample to work with. Perhaps we can put this into Hadoop somehow?  
+
+## What is represented by this APRS data?
+  
+To answer a few questions that have been asked and to provide a little more information:  
+  
+**Is APRS a massive sensor network?** Yes. Perhaps several at once. There are moving vehicles (cars, trucks, boats, airplanes, balloons, bicycles, pedestrians, search and rescue dogs, and more) transmitting their locations, headings, speeds, battery voltage, temperature; weather stations supplying meteorological data (Citizen Weather Observer Program); and more. Coverage is global yet local: Local line-of-site radio paths, generally in the VHF frequency band, to generally fixed-location radio digital repeaters (digipeaters) and/or to Internet Gateways (IGATEs) which collect this data globally (APRS-IS). The system is 100% voluntary, generally using personally-owned equipment belong to amateur radio operators, their hobby clubs, or sometimes their served agencies (governmental and NGO).  
+  
+**Information about stationary stations (digipeaters)** is generally transmitted by those stations in their own beacon packets. It is possible for digipeaters to be stealthy or more easily identified. One stealth approach is that they don't transmit beacons showing their location accurately. Another is that they _do not_ perform _alias substitution_. As such, they will re-transmit a packet with the digipeater identified as, for example, WIDE2-1, rather than as, for example, an actual call sign like W2AEE.  
+  
+**The APRS Protocol** is confusing, especially if you've seen more logically-defined networking protocols (e.g. you have a computer science background;-). It is built on top of a piece of another confusing protocol, AX.25 (Amateur X.25) which is based on the X.25 protocol. AX.25 addresses are ASCII-encode Amateur Radio Service call signs (an ITU standard), concatenated with a numeric Substation ID (SSID). For example, N2YGK is a call sign (with implied SSID zero). N2YGK-3 is a different address (same call sign, SSID 3).  
+  
+APRS only uses the datagram mode of AX.25 (Unnumbered Information -- UI frames). This is analogous to IP/UDP; Connection-oriented AX.25 is not used by APRS. AX.25 has a source-routing model of addressing. Each packet transmitted has a Source and Destination call sign, along with an optional Digipeater list. APRS overloads the meaning of the destination call sign as well as the "digi list" by using functional _aliases_ such as "WIDE" that any APRS digipeater in earshot will respond to.  
+  
+You can find out more about APRS at [http://www.aprs.org/aprs12.html](http://www.aprs.org/aprs12.html). The 1.01 protocol document was an attempt at having a group other than the protocol's inventor document it and is a good start. See also this (outdated) overview: [http://www.users.cloud9.net/~alan/ham/aprs/aprs.pdf](http://www.users.cloud9.net/~alan/ham/aprs/aprs.pdf). Be aware that position reports come in many flavors including the "compressed" Mic-Encoder (Mic-E) format which is used by Kenwood transceivers among others.  
+  
+Please read up on **APRS-IS** which is the Internet data collector for over-the-air APRS data transmissions, among other things. See [http://www.aprs-is.net/](http://www.aprs-is.net/). Over-the-air APRS packets, when IGATEd onto APRS-IS, have the identity of the method of reception and IGATE tacked on the end of the digipeater list. For example, "qAR, WD0BIA" in the following sample packet means the packet was heard over-the-air by IGATE WD0BIA. The APRS-IS site describes the q-codes.
+
+    N0AYK-10>BEACON,qAR,WD0BIA:RPTR 147.030 + PL146.2  
+
+In the actual binary over-the-air AX.25 packet, the digipeater list is marked with a flag bit that indicates that the digipeater was already "used" so that the next digipeater to be used in the source-route is clear. In APRS-IS representation, this is a "*" tacked-on the end of the digipeater callsing. From this you can infer when a packet was heard directly from a source station rather than via one or more digipeaters. In the example above, WD0BIA heard N0AYK-10 directly as their is no "*" to show the last digipeater to transmit. See the example:
+
+    N0AN>APAGW,WA0ROI-1,W0AK-1,WIDE2*,qAR,K0SXY:>AGWTRACKER
+
+The functional alias WIDE2 was the last digipeater to transmit this packet which was heard directly by WA0ROI-1 before being digipeated several hops. So the first-hop digipeater is the one that "heard" the source transmission.  
+  
+## How do I parse this stuff?
+This is a Python regexp that might help. This is after splitting off the timestamp: 
+
+    s = re.match('^(?P<from_call>[^>]+)>(?P[^,]+),*(?P.*),(?P[^,]+),(?P[^:]+)(:)(?P.*)$',l)
+    ...
+    fc = s.group('from_call')
+    ...
+    From_call is the source address. That's which station was transmitting.
+
+**To_call** is a destination address, but since APRS is a broadcast protocol, the destination address is not used as such. So, the to_call's meaning is overloaded in a number of ways pasted here from page 13 of [the APRS specification](http://www.aprs.org/doc/APRS101.PDF) 
+
+The AX.25 Destination Address field can contain 6 different types of APRS information: 
+* A generic APRS address.
+* A generic APRS address with a symbol.
+* An APRS software version number. 
+* **Mic-E encoded data.** 
+* A Maidenhead Grid Locator (obsolete). 
+* An Alternate Net (ALTNET) address. 
+In all of these cases, the Destination Address SSID may specify a generic APRS digipeater path.
+I've highlighted the reason why you can't throw away the to_call: the Mic-E encoded data puts part of the lat/lon here.
+
+**Digis** is a list of digipeater callsigns (up to and not including the qAR, etc.). These can and are a mix of actual callsigns and generic aliases. They are not so well documented in the protocol spec, but see page 11. The digipeater list is an implementation of strict source-routing, consuming digipeaters from left-to-right in the list. So, for the following packet transmitted:
+
+    A>B,C,D,E:hi there
+
+**A** is the identifier of the transmitting station. **B** is the identifier of the intended destination. **C,D,E** is the path by which **A** wants the packet to be routed to **B**. You might read this in words as, "This is station A. I want to send the message 'hi there' to station B via stations C, D, and E, in that order."  The expectation is that station **C** will retransmit the received packet (digipeat) which will then be heard by station **D** which will do the same and so on for station **E**, which station **B** presumably can hear.
+
+Now here's the trick -- since radio is a broadcast medium, everybody within range can hear this message whether or not it's strictly destined for them. APRS explicitly uses this broadcast feature and repurposes the meaning of the **to_call** and digis to implement a constrained flooding algorithm to allow **A**'s packet to be more widely disseminated than "just" to stations who can hear him directly. This is what the digipeaters do. They receive packets, make some decisions, and then retransmit the packet if appropriate. Since you don't want to cause a flooding collapse by repeating all packets indefinitely and by all digipeaters, APRS invests a lot of work in limiting which digipeaters in fact will retransmit a received packet.
+
+The next trick is that digipeaters have their own radio call sign which uniquely identifies them, but they also have alias call signs that they will respond to. So, if I am digipeater **C**, I might also be listening for (and repeating packets) that are addressed to one of a number of generic aliases such as **WIDE**. This is a critical feature of APRS: As I drive around, my Kenwood TM-D710 radio transmits my location via "WIDE1-1, WIDE2-1". The digipeaters that hear me are listening for these aliases and make a decision to repeat.
+When a digipeater repeats a packet it does one or both of two things:
+
+1. It marks it's digipeater in the digis list as used up (shown as a *) in APRS-IS; actually a bit set in the on-air AX.25 protocol.
+1. It optionally replaces the generic alias with it's own callsign in the digis list as a means of tracing which digipeater repeated the packet.
+
+     N2YGK-3>TQQY8Q,K2PUT-15*,WIDE2-1,qAR,WB2ZII-15:\`eLXmJ0k/]"5"}=
+
+     N2YGK-3>TQQY8Q,WIDE1-1,WIDE2-1,qAR,WB2ZII-15:\`eL\n 0k/]"5$}147.060MHz=
+
+In the first example above, K2PUT-15 heard me driving around and digipeated my packet. Then WB2ZII-15 heard K2PUT-15's repeat of that packet. So the digipeater that first heard me was K2PUT-15.
+
+In the second example, WB2ZII-15, which is both a digipeater and IGATE, directly heard me. You can tell that because there are no *'s appended in the digis list. So the digipeater that first heard me was WB2ZII-15.
+
+So, given the positions of all stations like N2YGK-3 heard directly by WB2ZII-15, one should be able to create a visualization of WB2ZII-15's direct RF coverage.
+
+The **gtype** and **gate** are where APRS-IS comes in. An IGATE (such as WB2ZII-15) hears a packet over the air and injects it into the Internet-based system which results in the log files.
