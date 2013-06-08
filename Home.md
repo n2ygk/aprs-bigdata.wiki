@@ -15,7 +15,7 @@ The APRS livestream and some historic data is freely available, but please do no
 ##The Big Data
 I have obtained two-year's worth of data collected from the APRS-IS system from Hessu, the author of [http://aprs.fi](http://aprs.fi), under the conditions that a paper be written and "published" about the work performed and that any software developed be made available as open source. There are a number of Amateur Radio magazines and web sites that might like to see a well-written paper. I can certainly post any papers on the web as well.  
 
-The data is available at [http://data.w2aee.columbia.edu/~n2ygk/aprsis-archive/](http://data.w2aee.columbia.edu/~n2ygk/aprsis-archive/). The archive consists of over 600 of 80MB bzip compressed files totaling about 40-50GB representing close to 2 billion observations. Each file, when uncompressed, consists of lines of APRS-IS packets preceded by an integer timestamp in Unix format (seconds since 1 January 1970) a space and then the APRS-IS packet as received. This stuff is on a relatively small server, so please don't just do a massive download. Start by grabbing a sample to work with. Perhaps we can put this into Hadoop somehow?  
+The data is available at [http://data.w2aee.columbia.edu/~n2ygk/aprsis-archive/](http://data.w2aee.columbia.edu/~n2ygk/aprsis-archive/) and at s3://aprs-is/. The archive consists of over 600 of 80MB bzip compressed files totaling about 40-50GB representing close to 2 billion observations. Each file, when uncompressed, consists of lines of APRS-IS packets preceded by an integer timestamp in Unix format (seconds since 1 January 1970) a space and then the APRS-IS packet as received. This stuff is on a relatively small server, so please don't just do a massive download. Feel free to use it from Amazon S3 as much as you want. Start by grabbing a sample to work with.  
 
 ## What is represented by this APRS data?
   
@@ -49,6 +49,10 @@ This is a Python regexp that might help. This is after splitting off the timesta
     fc = s.group('from_call')
     ...
     From_call is the source address. That's which station was transmitting.
+
+Alternatively, see the parser module, [aprspig.py](https://github.com/n2ygk/aprs-bigdata/blob/master/aprspig.py), which can be used either as a Pig UDF or as a plain-old Python module (in which case you'll also need [pigDecorators.py](https://github.com/n2ygk/aprs-bigdata/blob/master/pigDecorators.py). The module defines two functions: 
+* aprs(l) which parses a line of APRS-IS data, and
+* position(to_call,info) which returns a canonical position in decimal degrees of latitude and longitude, among other things.
 
 **To_call** is a destination address, but since APRS is a broadcast protocol, the destination address is not used as such. So, the to_call's meaning is overloaded in a number of ways pasted here from page 13 of [the APRS specification](http://www.aprs.org/doc/APRS101.PDF) 
 
@@ -112,15 +116,16 @@ The raw packets are no longer available for this particular event from 2012-09-0
 
 If you look at: <http://aprs.fi/#!mt=roadmap&z=12&call=a%2FN2YGK-3&timerange=604800&tail=604800> you will see me driving around. See <http://aprs.fi/?c=raw&call=N2YGK-3&limit=1000&view=normal> for the raw data (if you do this within the next day before the data is aged out of aprs.fi). Most of my packets are heard directly by an IGATE as there's no * in the digipeater list. I've pasted these packets here: <http://pastebin.com/M0WxsvFf>. Note that WB2ZII, WB2ZII-13, WB2ZII-14, WB2ZII-15 are different digipeaters; there can be up to 16 substation IDs (SSIDs) per callsign (WB2ZII-0 == WB2ZII).
 
-## Storing the Data in Amazon S3
+## Storing the Data in Amazon S3 and reducing it with Amazon EMR and Pig
 
-I am experimenting with storing the aprs-is compressed log files in Amazon S3. I've done a little googling around and it appears that the various Hadoop tools like Pig can read bzip2-compressed files and a simple Python UDF can potentially be supplied to a Pig loader to parse the data appropriately. I'm not sure Pig is the right tool, but I figured it's a start with Hadoop. I imagine one MapReduce might be to map all packets heard by a particular digipeater and reduce to something useful....
+I've stored the aprs-is compressed log files in Amazon S3. I've done a little googling around and it appears that the various Hadoop tools like Pig can read bzip2-compressed files and a simple Python UDF can potentially be supplied to a Pig loader to parse the data appropriately. I'm not sure Pig is the right tool, but I figured it's a start with Hadoop. I imagine one MapReduce might be to map all packets heard by a particular digipeater and reduce to something useful....
 
-I don't quite understand how to use S3 so bear with me. If one of you has more experience, perhaps you can test my setup/tell me what I need to correct.
 
-I've created a bucket called 'aprs-is' which currently contains only two files:
+I've created a bucket called 'aprs-is' which currently contains over 600 files:
 
-<https://s3.amazonaws.com/aprs-is/aprsis-20121231.log.bz2> -- this is one of the approximately 600 log files and contains 3,252,596 observations.
-<https://s3.amazonaws.com/aprs-is/small-sample.log> -- this is a short uncompressed sample (40,010 observations)
+* s3n://aprs-is/aprsis-20121231.log.bz2 -- this is one of the approximately 600 log files and contains 3,252,596 observations. All 600+ files can be accessed as s3n://aprs-is/aprsis-*. 
+* s3n://aprs-is/small-sample.log -- this is a short uncompressed sample (40,010 observations)
+* s3n://aprs-is/reduced/ -- (will soon) Contains the reduced APRS-IS data created by [aprs.pig](https://github.com/n2ygk/aprs-bigdata/blob/master/aprs.pig)
+* s3n://aprs-is/code -- contains the aprspig.py and aprs.pig scripts that I've used to reduce the data.
 
-These files are not directly readable via the above URLs as I've configured _Requester Pays_ in S3 so somebody's runaway code doesn't deplete my bank account (or at least run down the Free Tier balance).  Notably MapReduce access to s3 incurs no data transfer charges, transfer in is free and storage is nearly free. Transfer out has a cost, so if the data can be reduced then the transfer out won't be too bad.
+These files are not directly readable via the above URLs as I've configured _Requester Pays_ in S3 so somebody's runaway code doesn't deplete my bank account (or at least run down the Free Tier balance). Notably MapReduce access to s3 incurs no data transfer charges, transfer in is free and storage is nearly free. Transfer out has a cost, so if the data can be reduced then the transfer out won't be too bad.
