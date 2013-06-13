@@ -50,9 +50,10 @@ This is a Python regexp that might help. This is after splitting off the timesta
     ...
     From_call is the source address. That's which station was transmitting.
 
-Alternatively, see the parser module, [aprspig.py](https://github.com/n2ygk/aprs-bigdata/blob/master/aprspig.py), which can be used either as a Pig UDF or as a plain-old Python module (in which case you'll also need [pigDecorators.py](https://github.com/n2ygk/aprs-bigdata/blob/master/pigDecorators.py). The module defines two functions: 
+Alternatively, see the parser module, [aprspig.py](https://github.com/n2ygk/aprs-bigdata/blob/master/aprspig.py), which can be used either as a Pig UDF or as a plain-old Python module, or, as a main program, it acts as a Hadoop streaming mapper. The module defines two functions: 
 * aprs(l) which parses a line of APRS-IS data, and
 * position(to_call,info) which returns a canonical position in decimal degrees of latitude and longitude, among other things.
+When operating as a mapper, it emits a key of **firsthop** and value of **from_call,latitude,longitude**.
 
 **To_call** is a destination address, but since APRS is a broadcast protocol, the destination address is not used as such. So, the to_call's meaning is overloaded in a number of ways pasted here from page 13 of [the APRS specification](http://www.aprs.org/doc/APRS101.PDF) 
 
@@ -125,7 +126,8 @@ I've created a bucket called 'aprs-is' which currently contains over 600 files:
 
 * s3n://aprs-is/aprsis-20121231.log.bz2 -- this is one of the approximately 600 log files and contains 3,252,596 observations. All 600+ files can be accessed as s3n://aprs-is/aprsis-*. 
 * s3n://aprs-is/small-sample.log -- this is a short uncompressed sample (40,010 observations)
-* s3n://aprs-is/reduced/ -- (will soon) Contains the reduced APRS-IS data created by [aprs.pig](https://github.com/n2ygk/aprs-bigdata/blob/master/aprs.pig)
-* s3n://aprs-is/code -- contains the aprspig.py and aprs.pig scripts that I've used to reduce the data.
+* s3n://aprs-is/reduced/ -- (will soon) Contains the reduced APRS-IS data created by a MapReduce streaming job consisting of the [aprspig.py](https://github.com/n2ygk/aprs-bigdata/blob/master/aprspig.py) Mapper and
+[aprsreducer.py](https://github.com/n2ygk/aprs-bigdata/blob/master/aprsreducer.py) Reducer. The Reducer output is in JSON format. There's a small sample there called [small-sample.json](http://data.w2aee.columbia.edu/aprsis-archive/reduced/small-sample.json).
+* s3n://aprs-is/code -- contains the aprspig.py, aprsreducer.py and (unsuccessful aprs.pig) scripts that I've used to reduce the data.
 
 These files are not directly readable via the above URLs as I've configured _Requester Pays_ in S3 so somebody's runaway code doesn't deplete my bank account (or at least run down the Free Tier balance). Notably MapReduce access to s3 incurs no data transfer charges, transfer in is free and storage is nearly free. Transfer out has a cost, so if the data can be reduced then the transfer out won't be too bad.
