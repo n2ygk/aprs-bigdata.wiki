@@ -127,7 +127,7 @@ I've created a bucket called 'aprs-is' which currently contains over 600 files:
 * s3n://aprs-is/aprsis-20121231.log.bz2 -- this is one of the approximately 600 log files and contains 3,252,596 observations. All 600+ files can be accessed as s3n://aprs-is/aprsis-*. 
 * s3n://aprs-is/small-sample.log -- this is a short uncompressed sample (40,010 observations)
 * s3n://aprs-is/reduced/ -- (will soon) Contains the reduced APRS-IS data created by a MapReduce streaming job consisting of the [aprspig.py](https://github.com/n2ygk/aprs-bigdata/blob/master/aprspig.py) Mapper and
-[aprsreducer.py](https://github.com/n2ygk/aprs-bigdata/blob/master/aprsreducer.py) Reducer. The Reducer output is in JSON format. There's a small sample there called [small-sample.json](http://data.w2aee.columbia.edu/~n2ygk/aprsis-archive/reduced/small-sample.json).
+[aprsreducer.py](https://github.com/n2ygk/aprs-bigdata/blob/master/aprsreducer.py) Reducer. The Reducer output is in JSON format. There's a small sample there called [small-sample.json](http://data.w2aee.columbia.edu/~n2ygk/aprsis-archive/reduced/small-sample.txt).
 * s3n://aprs-is/code -- contains the aprspig.py, aprsreducer.py and (unsuccessful aprs.pig) scripts that I've used to reduce the data.
 
 These files are not directly readable via the above URLs as I've configured _Requester Pays_ in S3 so somebody's runaway code doesn't deplete my bank account (or at least run down the Free Tier balance). Notably MapReduce access to s3 incurs no data transfer charges, transfer in is free and storage is nearly free. Transfer out has a cost, so if the data can be reduced then the transfer out won't be too bad.
