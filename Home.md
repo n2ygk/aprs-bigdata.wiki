@@ -136,3 +136,4 @@ These files are not directly readable via the above URLs as I've configured _Req
 
 See [Eric Yeh's github](https://github.com/cericyeh/aprsbigdata) for code that generates KML files suitable for use with Google Earth.
 
+See [Paul Munday's github](https://github.com/tallus/aprs-extract) as well.
