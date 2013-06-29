@@ -132,6 +132,23 @@ I've created a bucket called 'aprs-is' which currently contains over 600 files:
 
 These files are not directly readable via the above URLs as I've configured _Requester Pays_ in S3 so somebody's runaway code doesn't deplete my bank account (or at least run down the Free Tier balance). Notably MapReduce access to s3 incurs no data transfer charges, transfer in is free and storage is nearly free. Transfer out has a cost, so if the data can be reduced then the transfer out won't be too bad.
 
+## Reducing the data with Python and Hadoop MapReduce Streaming.
+After Pig not "just working" I decided to move down a layer in the software stack and just use Hadoop. This task is a classic Map-Reduce: Map each input record to the "first_hop" as the key, with the (from_call,latitude,longitude) as the value, and then reduce the list of tuples attached to the same first hop to a unique set and output this to a JSON-encoded file for subsequent use by the visualization code (to be developed by me or another project team member). 
+
+This turned out to be relatively easy to do: the Pig UDF module I had written was easily modified to run as a simple main program that reads lines from stdin, parses them, and emits <key,value> pairs to stdout. I then wrote a simple reducer script to take the Map-Shuffle output on stdin, and build up a set() of unique position records. This tested out well, including being able to run it simply as "./aprspig.py <small-sample.log | sort | ./aprsreducer.py >small.json".
+
+As with Pig, I ran into a number of problems at scale. Given the large number of input files, this generated a comparable number of map tasks, and the job was blowing up with Java memory errors after watching it succesfully map for 2-3 hours (much faster than Pig!). I suspect the same distinctness code (happening in my reducer) was where things blew up. I learned a lot about parsing Hadoop log files (1014 of them generated for this job), tuning Hadoop options, and making the mapper and reducer write to stderr periodically so that the controller doesn't think the mapper/reducer has hung -- and to be able to look at the stderr files after a job failure to get an idea of where things broke.
+
+My most recent Hadoop run of this was a map-only job just to do the parsing and reduction. This dataset is now at s3://aprs-is/reduced/digipeaters.txt/. I am now running a simplified reducer that simply emits the <firsthop,position> tuples without trying to reduce duplicates as I suspect this is what was causing the job to hit a Java memory error as my reducer was doing the set() in-memory. A next step would likely be to look at how, in a Hadoop context, to write to a temporary file before emitting the final set.
+
+## Solving the Reducer Out-of-Memory Problem
+
+It became clear that I had to find a better way to find the distinct position reports. I did a little more reading and hit on the solution of letting Hadoop do the work for me:
+
+Mapper: Map the input to key=<firsthop,from_call,latitude,longitude> & data=nothing. This will allow the shuffle process to sort all the identical position reports together.
+Partitioner: Configure the Hadoop partitioner to use the KeyFieldBasedPartitioner. This allows guaranteeing the affinity of partial keys to a single reducer. In this case, use just the first key subfield, firsthop for partitioning. This guarantees that a single reducer will get all records for a given firsthop.
+Reducer: Input to the reducer is now sorted. Now only one prior key value has to be remembered in order to eliminate all duplicates. And, the reducer output can be generated incrementally, again without having to keep anything in memory. The final output of the reducer is JSON-encoded records, hopefully suitable for use by a visualization step.
+
 ## Related Projects
 
 See [Eric Yeh's github](https://github.com/cericyeh/aprsbigdata) for code that generates KML files suitable for use with Google Earth.
