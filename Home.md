@@ -145,7 +145,7 @@ My most recent Hadoop run of this was a map-only job just to do the parsing and 
 
 It became clear that I had to find a better way to find the distinct position reports. I did a little more reading and hit on the solution of letting Hadoop do the work for me:
 
-Mapper: Map the input to key=<firsthop,from_call,latitude,longitude> & data=nothing. This will allow the shuffle process to sort all the identical position reports together.
+Mapper: Map the input to ```key=<firsthop,from_call,latitude,longitude>``` & data=nothing. This will allow the shuffle process to sort all the identical position reports together.
 Partitioner: Configure the Hadoop partitioner to use the KeyFieldBasedPartitioner. This allows guaranteeing the affinity of partial keys to a single reducer. In this case, use just the first key subfield, firsthop for partitioning. This guarantees that a single reducer will get all records for a given firsthop.
 Reducer: Input to the reducer is now sorted. Now only one prior key value has to be remembered in order to eliminate all duplicates. And, the reducer output can be generated incrementally, again without having to keep anything in memory. The final output of the reducer is JSON-encoded records, hopefully suitable for use by a visualization step.
 
