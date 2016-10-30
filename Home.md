@@ -35,7 +35,7 @@ Please read up on **APRS-IS** which is the Internet data collector for over-the-
 
     N0AYK-10>BEACON,qAR,WD0BIA:RPTR 147.030 + PL146.2  
 
-In the actual binary over-the-air AX.25 packet, the digipeater list is marked with a flag bit that indicates that the digipeater was already "used" so that the next digipeater to be used in the source-route is clear. In APRS-IS representation, this is a "*" tacked-on the end of the digipeater callsing. From this you can infer when a packet was heard directly from a source station rather than via one or more digipeaters. In the example above, WD0BIA heard N0AYK-10 directly as their is no "*" to show the last digipeater to transmit. See the example:
+In the actual binary over-the-air AX.25 packet, the digipeater list is marked with a flag bit that indicates that the digipeater was already "used" so that the next digipeater to be used in the source-route is clear. In APRS-IS representation, this is a `*` tacked-on the end of the digipeater callsing. From this you can infer when a packet was heard directly from a source station rather than via one or more digipeaters. In the example above, WD0BIA heard N0AYK-10 directly as their is no `*` to show the last digipeater to transmit. See the example:
 
     N0AN>APAGW,WA0ROI-1,W0AK-1,WIDE2*,qAR,K0SXY:>AGWTRACKER
 
