@@ -7,12 +7,12 @@ Many world-wide volunteer amateur radio groups and individuals deploy digipeater
   
 The general approach taken to confirming that a proposed or installed digipeater is correctly located (or to determine where a new digipeater is needed) is to use RF propagation modeling given the elevation and gain of the digipeater and the terrain in the intended coverage area. This is followed by performing "drive tests" in which individuals drive around and essentially say ["can you hear me now?"](http://en.wikipedia.org/wiki/Verizon_Wireless#Advertising). This is then coupled with feedback from end-users (both those in the vehicles and others tracking them on the map) as well as a lot of staring at realtime [maps](http://aprs.fi/).  
   
-##The Project Idea
+## The Project Idea
 A large number of APRS digipeaters world wide are interconnected via the Internet ([APRS-IS)](http://www.aprs-is.net/) resulting in a realtime structured livestream (similar to the Twitter stream experimented with in the first programming assignment, but with nowhere near the data volume). This data could potentially be analyzed in a number of ways to identify and visualize which digipeaters "heard" a vehicle and, over time, map as well as identify holes in digipeater coverage. Who knows what other insights a talented data munger could develop?  
   
 The APRS livestream and some historic data is freely available, but please do not overwhelm the servers with 74,000 users querying them. That would make me very unpopular. If there's interest in this project, I expect I would be able to set up a proxy to be dedicated for this purpose to avoid impact to the APRS-IS system. 
 
-##The Big Data
+## The Big Data
 I have obtained two-year's worth of data collected from the APRS-IS system from Hessu, the author of [http://aprs.fi](http://aprs.fi), under the conditions that a paper be written and "published" about the work performed and that any software developed be made available as open source. There are a number of Amateur Radio magazines and web sites that might like to see a well-written paper. I can certainly post any papers on the web as well.  
 
 The data is available at [http://data.w2aee.columbia.edu/~n2ygk/aprsis-archive/](http://data.w2aee.columbia.edu/~n2ygk/aprsis-archive/) and at s3://aprs-is/. The archive consists of over 600 of 80MB bzip compressed files totaling about 40-50GB representing close to 2 billion observations. Each file, when uncompressed, consists of lines of APRS-IS packets preceded by an integer timestamp in Unix format (seconds since 1 January 1970) a space and then the APRS-IS packet as received. This stuff is on a relatively small server, so please don't just do a massive download. Feel free to use it from Amazon S3 as much as you want. Start by grabbing a sample to work with.  
